@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>คำนวณรวมเหรียญ/แบงค์ + ผ่อนชำระ</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- jsPDF CDN (ถ้าต้องการสร้าง PDF จริง ให้เปิด) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1>💰 คำนวณรวมเหรียญและธนบัตร</h1>
+    </header>
+
+    <main>
+      <div class="grid">
+
+        <!-- เหรียญ -->
+        <section id="coinsSection" class="card">
+          <h2>เหรียญ</h2>
+          <div class="inputs">
+            <div class="inputRow">
+              <label>เหรียญ 10</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="coin10" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>เหรียญ 5</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="coin5" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>เหรียญ 2</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="coin2" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>เหรียญ 1</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="coin1" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>เหรียญ 0.50</label>
+              <!-- จำนวนเหรียญต้องเป็นจำนวนเต็มด้วย (step=1) แต่มูลค่า/คำนวณใช้ 0.5 -->
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="coin050" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>เหรียญ 0.25</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="coin025" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="calcBox small">
+            <p>คิดคำนวณยอดรวมเหรียญทั้งหมด</p>
+            <button class="btn" id="btnCalcCoins">คำนวณเหรียญ</button>
+            <p class="result" id="resultCoins">รวมเหรียญ: 0.00 บาท</p>
+          </div>
+        </section>
+
+        <!-- แบงค์ -->
+        <section id="billsSection" class="card">
+          <h2>แบงค์</h2>
+          <div class="inputs">
+            <div class="inputRow">
+              <label>แบงค์ 1000</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="b1000" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>แบงค์ 500</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="b500" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>แบงค์ 100</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="b100" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>แบงค์ 50</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="b50" min="0" step="1" value="0" />
+            </div>
+            <div class="inputRow">
+              <label>แบงค์ 20</label>
+              <input inputmode="numeric" pattern="[0-9]*" type="number" id="b20" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="calcBox small">
+            <p>คิดคำนวณยอดรวมแบงค์ทั้งหมด</p>
+            <button class="btn" id="btnCalcBank">คำนวณแบงค์</button>
+            <p class="result" id="resultBank">รวมแบงค์: 0.00 บาท</p>
+          </div>
+        </section>
+
+        <!-- เงินโอน / พิเศษ -->
+        <section id="transferSection" class="card">
+          <h2>+K PLUS / มันนี่พลัส</h2>
+          <div class="inputs">
+            <div class="inputRow">
+              <label>ยอด K PLUS</label>
+              <input inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" type="number" id="kplus" min="0" step="0.01" value="0.00" />
+            </div>
+            <div class="inputRow">
+              <label>มันนี่พลัส</label>
+              <input inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" type="number" id="note" min="0" step="0.01" value="0.00" />
+            </div>
+          </div>
+
+          <div class="calcBox small">
+            <p>คิดคำนวณยอดรวมเงินโอนทั้งหมด</p>
+            <button class="btn" id="btnCalcTransfer">คำนวณเงินโอน</button>
+            <p class="result" id="resultTransfer">รวมโอน: 0.00 บาท</p>
+          </div>
+        </section>
+
+      </div> <!-- .grid -->
+
+      <!-- dashed blocks (ตามภาพ) -->
+      <div class="dashed-grid">
+        <!-- สรุปยอดรวมทั้งหมด -->
+        <div class="dashed card-dashed">
+          <h3>คิดคำนวณยอดรวมทั้งหมด</h3>
+          <div class="dashed-body">
+            <p>เหรียญ + แบงค์ = ยอดรวมเงินสด</p>
+            <p>+ K PLUS + บันทึกพิเศษ = ยอดรวมเงินโอน</p>
+            <p><strong id="finalTotalText">ยอดรวมทั้งหมด: 0.00 บาท</strong></p>
+          </div>
+          <button class="btn" id="btnCalcSummary">ปุ่มกดคิดคำนวณ</button>
+        </div>
+
+        <!-- คำนวณยอดผ่อนชำระ -->
+        <div class="dashed card-dashed">
+          <h3>คิดคำนวณยอดผ่อนชำระ</h3>
+          <div class="dashed-body">
+            <div class="inputRow">
+              <label>ยอดเงินต้น (บาท)</label>
+              <input inputmode="decimal" type="number" id="loanPrincipal" min="0" step="0.01" value="0.00" />
+            </div>
+
+            <div class="inputRow">
+              <label>อัตราดอกเบี้ยต่อปี (%)</label>
+              <input inputmode="decimal" type="number" id="annualRate" min="0" step="0.01" value="0.00" />
+            </div>
+
+            <!-- <-- เปลี่ยนเป็น Drop-down 1-12 เดือน ตามคำขอ --> 
+            <div class="inputRow">
+              <label>จำนวนเดือน (n)</label>
+              <select id="months" aria-label="เลือกจำนวนเดือน">
+                <!-- สร้าง option 1..12 -->
+                <script>
+                  // inline small script สร้าง option หากไฟล์ถูกเปิด — ไม่จำเป็นถ้าใช้ script.js
+                </script>
+              </select>
+            </div>
+
+            <div class="small-results">
+              <p>ค่างวดต่อเดือน: <strong id="monthlyPayment">0.00</strong> บาท</p>
+              <p>ยอดชำระรวม (ทั้งหมด): <strong id="totalPay">0.00</strong> บาท</p>
+              <p>ดอกเบี้ยรวม: <strong id="totalInterest">0.00</strong> บาท</p>
+            </div>
+          </div>
+
+          <button class="btn" id="btnCalcLoan">ปุ่มกดคิดคำนวณ</button>
+        </div>
+
+        <!-- คาดการณ์อนาคต -->
+        <div class="dashed card-dashed">
+          <h3>คิดหักลบ / คาดการณ์อนาคต</h3>
+          <div class="dashed-body">
+            <div class="inputRow">
+              <label>จำนวนเงินที่จะเพิ่มต่อวัน (บาท)</label>
+              <input inputmode="decimal" type="number" id="dailyAdd" min="0" step="0.01" value="0.00" />
+            </div>
+            <div class="inputRow">
+              <label>ระยะเวลา (วัน)</label>
+              <input inputmode="numeric" type="number" id="days" min="0" step="1" value="0" />
+            </div>
+
+            <div class="small-results">
+              <p>ยอดที่จะได้จากการเพิ่ม: <strong id="futureAdd">0.00</strong> บาท</p>
+              <p>ยอดรวมในอนาคต: <strong id="futureTotal">0.00</strong> บาท</p>
+            </div>
+          </div>
+
+          <button class="btn" id="btnCalcFuture">ปุ่มกดคิดคำนวณ</button>
+        </div>
+      </div> <!-- dashed-grid -->
+
+      <!-- bottom actions -->
+      <div class="actions">
+        <button class="btn primary" id="btnCreatePDF">📄 สร้างไฟล์ PDF</button>
+        <button class="btn" id="btnSaveLocal">💾 บันทึกลงเครื่อง</button>
+        <button class="btn danger" id="btnResetAll">↺ รีเซ็ตทั้งหมด</button>
+      </div>
+
+      <div id="preview" class="preview">
+        <h3>Preview (รายละเอียดในไฟล์ PDF ขนาด A4)</h3>
+        <pre id="previewText" class="preview-text">ยังไม่มีการคำนวณ</pre>
+      </div>
+
+      <footer class="note">หมายเหตุ: ช่อง input รับเฉพาะตัวเลขเท่านั้น (เหรียญ/แบงค์ใช้จำนวนเต็ม)</footer>
+    </main>
+  </div>
+
+<script>
+document.getElementById("btnCreatePDF").addEventListener("click", async () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+    // ใช้ฟอนต์ "times" ที่มีอยู่แล้ว (ภาษาไทยก็พอใช้ได้)
+    doc.setFont("times", "normal");
+    doc.setFontSize(16);
+
+    const text = document.getElementById("previewText").textContent;
+    const lines = doc.splitTextToSize(text, 180);
+    doc.text(lines, 15, 20);
+
+    doc.save("คำนวณเงิน.pdf");
+    alert("✅ สร้าง PDF เรียบร้อยแล้ว");
+});
+</script>
+  <!-- script.js ภายนอก -->
+  <script src="script.js"></script>
+</body>
+</html>
